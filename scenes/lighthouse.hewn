@@ -1,0 +1,120 @@
+// Prompt: "A lighthouse on a small rocky island at golden hour, with a
+// keeper's cottage, pine trees and a dock."
+
+scene "Lighthouse at golden hour"
+
+budget { triangles 120000 draws 60 download 2 }
+
+camera { eye (25, 6, 27) target (0.5, 5.2, 0) fov 34 }
+sun { direction (0.75, 0.3, 0.35) }
+sky { haze 0.3 clouds 0.5 }
+fog { density 0.0015 }
+water { level 0 color #1f5560 clarity 2.2 waves 0.35 wind (-1, 0.5) }
+light { at (-3, 13.5, -2) color #ffcf7d power 60 radius 14 size 1.2 halo 3.2 }
+
+material cliff { color #5f574e vary #8b8073 surface stone size 3.5 relief 1.4 rough 0.95 top #46622b top_from 42 top_surface grass }
+material boulder { color #5b544d vary #857b70 surface stone size 1.8 rough 0.95 top #5c6636 top_from 25 top_surface grass }
+material stone { color #857c71 vary #a59a8c surface block rough 0.9 dirt 0.5 }
+material stripes { color #e9e0d2 vary #a3362a surface plaster rough 0.6 bands 3.4 dirt 0.4 }
+material plaster { color #e6dcc9 vary #d2c5ad surface plaster rough 0.85 dirt 0.5 }
+material iron { color #1f2225 surface rust joint #4a2a18 rough 0.45 metal 0.7 }
+material red { color #8f3527 vary #a84a36 surface tiles rough 0.75 }
+material redpaint { color #a5302a vary #8d2723 rough 0.45 }
+material lamp { color #ffcf7d rough 0.2 emit 9 }
+material window { color #ff9d45 rough 0.1 emit 2 }
+material timber { color #7a583c vary #533a27 surface wood along z rough 0.85 }
+material bark { color #4a3626 vary #35261b surface bark rough 1 }
+material needles { color #22401f vary #3d6530 surface leaves rough 0.9 }
+material sail { color #ece2cd vary #cfc09f surface wood relief 0.5 along z rough 0.5 }
+
+shape land() {
+  detail 0.24
+  let hill = island(15, 2.6, 0.75, 11).paint(cliff)
+  let knoll = cone(6.5, 4, 5.4).move(-3, -2, -2).roughen(1.1, 2.4, 4).paint(cliff)
+  return blend(2.5, hill, knoll)
+}
+
+shape lighthouse() {
+  detail 0.075
+  let plinth = prism(8, 2.7, 1.6).paint(stone)
+  let step = prism(8, 2.3, 0.35).on(plinth).paint(stone)
+  let body = cone(1.75, 1.1, 8.5).on(step).paint(stripes)
+  let door = box(0.95, 1.75, 0.6, 0.05).move(0, 0, 1.6).on(plinth).move(0, 0.1, 0).paint(timber)
+  let porch = gable(1.4, 0.5, 0.9).move(0, 0, 1.75).on(door).paint(redpaint)
+  let slits = union(for i in 0..2: box(0.32, 0.75, 0.5, 0.04).move(0, 4.9 + i * 2, 1.36 - i * 0.16)).paint(window)
+  return union(plinth, step, body, door, porch, slits)
+}
+
+// Its own shape, so that only this small part pays for the fine detail.
+shape lantern() {
+  detail 0.04
+  let gallery = cylinder(1.75, 0.25, 0.06).paint(iron)
+  let posts = union(for i in 0..11: cylinder(0.055, 0.75).move(1.58, 0, 0).rotate_y(i * 30)).on(gallery).paint(iron)
+  let rail = torus(1.58, 0.06).on(posts).paint(iron)
+  let glass = cylinder(0.78, 1.5).on(gallery).paint(lamp)
+  let frame = union(for i in 0..7: box(0.13, 1.5, 0.13).move(0.78, 0, 0).rotate_y(i * 45)).on(gallery).paint(iron)
+  let eave = cylinder(1.15, 0.16, 0.05).on(glass).paint(iron)
+  let dome = cone(1.05, 0.12, 0.95).on(eave).paint(redpaint)
+  let tip = sphere(0.17).on(dome).paint(iron)
+  return union(gallery, posts, rail, glass, frame, eave, dome, tip)
+}
+
+shape cottage(w: 2..8 = 4.2, d: 2..8 = 3.2) {
+  detail 0.055
+  let base = box(w + 0.35, 1.3, d + 0.35, 0.05).paint(stone)
+  let walls = box(w, 2.1, d).on(base).paint(plaster)
+  let loft = gable(d, 1.45, w).rotate_y(90).on(walls).paint(plaster)
+  let cover = cut(gable(d + 0.9, 1.75, w + 0.6), gable(d + 0.42, 1.52, w + 2).move(0, -0.03, 0)).rotate_y(90).on(walls).move(0, -0.18, 0).paint(red)
+  let chimney = box(0.55, 1.5, 0.55).move(w * 0.3, 3.9, -0.6).paint(stone)
+  let pot = cylinder(0.16, 0.35).move(w * 0.3, 0, -0.6).on(chimney).paint(red)
+  let door = box(0.8, 1.55, 0.2, 0.03).move(-w * 0.12, 1.29, d / 2).paint(timber)
+  let pane = box(0.72, 0.8, 0.12).paint(window)
+  let bar = union(box(0.09, 0.8, 0.22), box(0.72, 0.09, 0.22).move(0, 0.36, 0), box(0.95, 0.1, 0.32).move(0, -0.08, 0)).paint(timber)
+  let glazed = union(pane, bar).move(0, 2, 0)
+  let front = union(glazed.move(-w * 0.35, 0, d / 2), glazed.move(w * 0.24, 0, d / 2))
+  let side = glazed.move(0, 0, w / 2).rotate_y(90)
+  return union(base, walls, loft, cover, chimney, pot, door, front, side)
+}
+
+shape pine(h: 2..8 = 4.5, lean: -8..8 = 0, seed: 1..99 = 1) {
+  detail 0.11
+  let trunk = cone(h * 0.045, h * 0.02, h * 0.8).paint(bark)
+  let crown = union(for i in 0..4:
+    cone(h * (0.26 - i * 0.04), h * 0.02, h * 0.3).roughen(0.32, 0.45, seed + i)
+      .rotate_z(3 - i).move(0, h * (0.2 + i * 0.145), 0)).paint(needles)
+  return union(trunk, crown).rotate_z(lean)
+}
+
+shape rock(seed: 1..99 = 1) {
+  detail 0.13
+  return sphere(0.8).stretch(1.25, 0.85, 1).roughen(0.75, 0.8, seed).paint(boulder)
+}
+
+shape dock(length: 3..20 = 8) {
+  detail 0.07
+  let planks = union(for i in 0..floor(length / 0.42) - 1: box(1.7, 0.12, 0.36).move(0, 0, i * 0.42)).paint(timber)
+  let beams = box(0.16, 0.22, length).move(0.65, -0.2, length / 2 - 0.2).mirror_x().paint(timber)
+  let piles = union(for i in 0..3: cylinder(0.13, 2.9).move(0.86, -2.2, i * (length - 0.6) / 3)).mirror_x().paint(bark)
+  return union(planks, beams, piles)
+}
+
+shape boat() {
+  detail 0.03
+  let outer = intersect(cylinder(2.6, 0.75).move(1.85, 0, 0), cylinder(2.6, 0.75).move(-1.85, 0, 0))
+  let hull = cut(outer, outer.stretch(0.8, 1, 0.88).move(0, 0.16, 0)).paint(sail)
+  let bench = union(for i in 0..1: box(1.3, 0.1, 0.3).move(0, 0.42, i * 1.1 - 0.5)).paint(timber)
+  let inside = intersect(bench, outer.stretch(0.9, 1, 0.94))
+  return union(hull, inside)
+}
+
+place land at (0, 0, 0)
+place lighthouse on land at (-3, -2) turn 40 sink 1.1
+place lantern on lighthouse at (-3, -2) turn 40 sink 0.03
+place cottage on land at (4.4, 1.4) turn 24 sink 0.85
+place dock(length = 8.5) at (4.6, 0.75, 8.6) turn 18
+place boat at (10.6, 10.6) turn 62 afloat density 0.3
+
+scatter pine(h = 5, seed = 3) on land { count 11 seed 5 height 0.8..3.4 slope 0..38 scale 0.7..1.15 spacing 1.7 sink 0.15 }
+scatter pine(h = 3.6, lean = 4, seed = 8) on land { count 8 seed 21 height 0.6..3.6 slope 0..42 scale 0.6..1.1 spacing 1.3 sink 0.12 }
+scatter rock(seed = 2) on land { count 24 seed 9 height -0.7..0.5 scale 0.3..1.1 spacing 1.1 sink 0.4 }
+scatter rock(seed = 7) on land { count 16 seed 14 height -0.4..3 slope 12..70 scale 0.2..0.6 spacing 0.9 sink 0.3 }

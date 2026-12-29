@@ -1,0 +1,212 @@
+// Prompt: "An old stone harbour corner after rain, low evening sun, wet cobbles,
+// a brick warehouse, a lit lamp, barrels and crates, and a rowing boat moving
+// on the water."
+
+scene "Harbour after rain"
+
+budget { triangles 200000 draws 80 download 4 }
+
+camera { eye (5.6, 2.75, 7.6) target (-1.6, 1.0, -1.2) fov 46 }
+sun { direction (-0.62, 0.3, 0.62) }
+sky { haze 0.35 clouds 0.55 }
+fog { density 0.003 }
+water { level 0 color #274a45 clarity 1.5 waves 0.09 wind (0.6, -1) }
+light { at (-3.6, 4.02, -1.3) color #ffb765 power 9 radius 11 size 0.2 halo 0.9 }
+
+material wall { color #6d675d vary #8f887b surface block rough 0.85 dirt 0.6 }
+material coping { color #8b8478 vary #a49c8e surface stone size 1.6 relief 0.35 rough 0.8 wet 0.35 }
+material cobbles { color #5f5a53 vary #86807a surface cobble rough 0.75 wet 0.6 }
+material bricks { color #5e3226 vary #8a5642 surface brick joint #7d766b rough 0.92 dirt 0.75 }
+material dressed { color #9a9184 vary #b3aa9b surface stone size 1.2 relief 0.3 rough 0.8 dirt 0.5 }
+material slate { color #3a4047 vary #565e66 surface shingle rough 0.6 wet 0.3 along y }
+material door { color #274a43 vary #38645a surface planks rough 0.6 dirt 0.6 }
+material frame { color #d8d2c4 vary #bdb6a6 surface wood relief 0.6 rough 0.6 dirt 0.4 }
+material pane { color #0d1114 rough 0.04 }
+material litpane { color #ff9d45 rough 0.1 emit 2.2 }
+material iron { color #1d1f22 surface rust joint #4a2a18 rough 0.45 metal 0.7 }
+material steel { color #8d8f92 surface metal metal 1 rough 0.38 }
+material lampglass { color #ffb765 rough 0.2 emit 14 }
+material oak { color #7d5c3c vary #56391f surface planks size 0.9 rough 0.65 dirt 0.4 }
+material hoop { color #55504a surface rust rough 0.5 metal 0.8 }
+material crate { color #a58358 vary #7b5c38 surface wood rough 0.75 dirt 0.35 }
+material hullpaint { color #1f4e6b vary #2d6b8c surface planks size 1.3 relief 0.7 along z rough 0.42 dirt 0.3 }
+material inside { color #96734a vary #6b4c2b surface wood along z rough 0.6 }
+material rope { color #b49a6c vary #8d7448 surface rope rough 0.95 }
+material pile { color #57493a vary #3b3025 surface bark size 1.1 relief 0.5 rough 0.9 }
+material buoy { color #b3261a vary #8e1d14 surface smooth rough 0.35 }
+material bed { color #7d7357 vary #5c553f surface gravel size 1.5 rough 0.95 }
+
+shape seabed() {
+  return ground(34, 0.7, 0.6, 4).move(0, -2.7, 0).paint(bed)
+}
+
+shape quay() {
+  detail 0.1
+  let main = box(22, 3.45, 9).move(0, -2.6, -4.6).paint(wall)
+  let side = box(6, 3.45, 14).move(-9.1, -2.6, 5).paint(wall)
+  let top = union(box(21.4, 0.12, 8.6).move(0, 0.8, -4.7), box(5.6, 0.12, 14).move(-9.2, 0.8, 5)).paint(cobbles)
+  return union(main, side, top)
+}
+
+shape rim(length: 1..30 = 10) {
+  detail 0.04
+  let one = 1.18
+  let stones = union(for i in 0..floor(length / one) - 1:
+    box(one - 0.015, 0.3, 0.62, 0.035).move((i + 0.5) * one, 0.004 * random(i), 0.02 * random(i + 50)))
+  return union(stones, box(length - 0.2, 0.2, 0.5).move(length / 2, 0, 0)).paint(coping)
+}
+
+shape warehouse() {
+  detail 0.05
+  let body = box(15, 5.4, 5).paint(bricks)
+  let opening = union(
+    box(2.5, 2.9, 1.2).move(-1.4, 0.1, 2.3),
+    box(1.15, 1.6, 0.5).move(-5, 1.25, 2.45), box(1.15, 1.6, 0.5).move(1.9, 1.25, 2.45), box(1.15, 1.6, 0.5).move(4.6, 1.25, 2.45),
+    for i in 0..3: box(1, 1.2, 0.5).move(-5 + i * 3.2, 3.75, 2.45))
+  let plinth = cut(box(15.2, 0.55, 5.2, 0.03).paint(dressed), box(2.5, 2.9, 1.2).move(-1.4, 0.1, 2.3))
+  let band = box(15.12, 0.16, 5.12, 0.02).move(0, 3.3, 0).paint(dressed)
+  let heads = union(
+    box(3.1, 0.34, 0.3, 0.03).move(-1.4, 3, 2.42),
+    for i in 0..2: box(1.55, 0.26, 0.3, 0.03).move(-5 + i * 6.9 - max(0, i - 1) * 4.2, 2.85, 2.42)).paint(dressed)
+  let sills = union(
+    for i in 0..2: box(1.5, 0.13, 0.42, 0.02).move(-5 + i * 6.9 - max(0, i - 1) * 4.2, 1.13, 2.48),
+    for i in 0..3: box(1.3, 0.12, 0.38, 0.02).move(-5 + i * 3.2, 3.64, 2.48)).paint(dressed)
+  let leaf = box(1.2, 2.85, 0.12).paint(door)
+  let straps = union(for i in 0..1: box(1.05, 0.1, 0.2).move(0, 0.5 + i * 1.75, 0)).paint(iron)
+  let doors = union(union(leaf, straps).move(-2.01, 0.1, 1.98), union(leaf, straps).move(-0.79, 0.1, 1.98))
+  let roof = gable(5.9, 2.1, 15.8).rotate_y(90).move(0, 5.35, 0).paint(slate)
+  return union(cut(body, opening), plinth, band, heads, sills, doors, roof)
+}
+
+// Its own shape: thin bars need fine detail, and it is used seven times.
+shape window(w: 0.5..2 = 1.15, h: 0.5..3 = 1.6, lit: 0..1 = 0) {
+  detail 0.022
+  let bar = 0.055
+  let edge = cut(box(w, h, 0.09), box(w - 0.16, h - 0.16, 1).move(0, 0.08, 0))
+  let bars = union(box(bar, h, 0.06), box(w, bar, 0.06).move(0, h * 0.35, 0), box(w, bar, 0.06).move(0, h * 0.66, 0))
+  // Whichever pane should be seen is clearly the thicker one, so it also wins from far away.
+  let dark = box(w - 0.04, h - 0.04, 0.04 - 0.028 * lit).move(0, 0.02, 0)
+  let warm = box(w * 0.92, h * 0.92, 0.012 + 0.028 * lit).move(0, h * 0.04, 0)
+  return union(union(edge, bars).paint(frame), dark.paint(pane), warm.paint(litpane))
+}
+
+shape lamppost() {
+  detail 0.022
+  let foot = prism(8, 0.2, 0.45).paint(iron)
+  let ring = cylinder(0.13, 0.08, 0.03).on(foot).paint(iron)
+  let pole = cone(0.075, 0.05, 2.35).on(ring).paint(iron)
+  let cross = capsule(0.022, 0.7).center().rotate_z(90).move(0, 2.65, 0).paint(iron)
+  let cup = cone(0.05, 0.15, 0.12).on(pole).paint(iron)
+  let glass = cone(0.12, 0.19, 0.4).on(cup).paint(lampglass)
+  let ribs = union(for i in 0..3: box(0.028, 0.42, 0.028).rotate_z(-9.5).move(0.13, 0, 0).rotate_y(45 + i * 90)).on(cup).paint(iron)
+  let hat = cone(0.27, 0.05, 0.2).on(glass).paint(iron)
+  let knob = sphere(0.045).on(hat).paint(iron)
+  return union(foot, ring, pole, cross, cup, glass, ribs, hat, knob)
+}
+
+shape barrel() {
+  detail 0.022
+  let bulge = intersect(sphere(1).stretch(0.37, 0.72, 0.37).move(0, -0.27, 0), cylinder(1, 0.9))
+  let wood = cut(bulge, cylinder(0.265, 0.1).move(0, 0.86, 0)).paint(oak)
+  let hoops = union(
+    intersect(bulge.inflate(0.012), union(box(1, 0.05, 1).move(0, 0.05, 0), box(1, 0.05, 1).move(0, 0.25, 0), box(1, 0.05, 1).move(0, 0.6, 0), box(1, 0.05, 1).move(0, 0.8, 0)))).paint(hoop)
+  return union(wood, hoops)
+}
+
+shape crate(s: 0.4..1.5 = 0.8) {
+  detail 0.024
+  let core = box(s - 0.06, s - 0.06, s - 0.06).move(0, 0.03, 0)
+  let posts = box(0.09, s, 0.09, 0.008).move(s / 2 - 0.045, 0, s / 2 - 0.045).mirror_x().mirror_z()
+  let rail = box(s, 0.09, 0.05, 0.006).move(0, 0, s / 2 - 0.025)
+  let rails = union(rail, rail.move(0, s - 0.09, 0)).mirror_z()
+  let around = union(rails, rails.rotate_y(90))
+  let brace = intersect(box(0.09, s * 1.5, 0.035).center().rotate_z(45).move(0, s / 2, s / 2 - 0.028).mirror_z(), box(s - 0.02, s - 0.02, s))
+  return union(core, posts, around, brace).paint(crate)
+}
+
+shape ropecoil() {
+  detail 0.018
+  return union(
+    for i in 0..4: torus(0.3 - 0.012 * mod(i, 2), 0.036).move(0.01 * random(i), i * 0.06, 0.01 * random(i + 9)),
+    torus(0.22, 0.036), torus(0.22, 0.036).move(0.01, 0.06, 0), torus(0.15, 0.036).move(0, 0.02, 0),
+    capsule(0.036, 0.9).center().rotate_z(90).move(0.6, 0.036, 0.22)).paint(rope)
+}
+
+shape bollard() {
+  detail 0.025
+  let base = cylinder(0.24, 0.07, 0.02)
+  let neck = cone(0.15, 0.13, 0.42).on(base)
+  let head = cylinder(0.21, 0.13, 0.06).on(neck)
+  let line = union(torus(0.165, 0.03), torus(0.16, 0.03).move(0.004, 0.056, 0), torus(0.163, 0.03).move(0, 0.112, 0.004)).move(0, 0.13, 0)
+  return union(union(base, neck, head).paint(iron), line.paint(rope))
+}
+
+shape ladder() {
+  detail 0.02
+  let rails = box(0.05, 2.6, 0.05, 0.01).move(0.24, 0, 0).mirror_x()
+  let rungs = union(for i in 0..8: capsule(0.018, 0.5).center().rotate_z(90).move(0, 0.2 + i * 0.28, 0))
+  let hold = union(for i in 0..1: box(0.05, 0.05, 0.24).move(0.24, 0.8 + i * 1.4, -0.1)).mirror_x()
+  return union(rails, rungs, hold).paint(iron)
+}
+
+shape pile(h: 1..8 = 4.4) {
+  detail 0.045
+  return cylinder(0.17, h, 0.05).roughen(0.05, 0.4, 3).paint(pile)
+}
+
+shape boat() {
+  detail 0.028
+  let egg = sphere(1).stretch(0.78, 0.66, 2.05)
+  let below = box(3, 0.62, 3.75).move(0, 0, 0.2)
+  let shell = intersect(egg, below)
+  let hollow = sphere(1).stretch(0.73, 0.61, 1.99).move(0, 0.055, 0)
+  let hull = cut(shell, intersect(hollow, box(3, 2, 3.55).move(0, 0, 0.2)))
+  let rubbing = intersect(torus(1, 0.05).stretch(0.785, 0.9, 2.06), box(3, 1, 3.8).move(0, 0, 0.225)).move(0, 0.55, 0)
+  let keel = intersect(box(0.06, 0.34, 3.7).move(0, 0, 0.15), egg.inflate(0.045))
+  let seat = box(1.6, 0.045, 0.27, 0.01)
+  let within = sphere(1).stretch(0.755, 0.635, 2.02) // the middle of the planks: nothing may poke through them
+  let seats = intersect(union(seat.move(0, 0.37, -0.95), seat.move(0, 0.37, 0.15), seat.move(0, 0.37, 1.15)), within)
+  let floor = intersect(box(0.62, 0.03, 2.6).move(0, 0.13, 0.1), within)
+  let ribs = intersect(cut(within, sphere(1).stretch(0.70, 0.575, 1.96).move(0, 0.085, 0)), union(for i in 0..5: box(3, 0.6, 0.05).move(0, 0, -1.25 + i * 0.52)))
+  let oar = union(capsule(0.024, 2.3), box(0.13, 0.55, 0.022, 0.01).move(0, -0.35, 0)).center().rotate_x(87)
+  let oars = union(oar.rotate_y(5).move(0.24, 0.43, 0.1), oar.rotate_y(-4).move(-0.2, 0.43, 0.15))
+  return union(hull.paint(hullpaint), union(rubbing, keel).paint(inside), seats.paint(inside), floor.paint(inside), ribs.paint(inside), oars.paint(crate))
+}
+
+shape float() {
+  detail 0.03
+  let ball = sphere(0.26).paint(buoy)
+  let eye = torus(0.05, 0.016).center().rotate_x(90).move(0, 0.56, 0).paint(steel)
+  return union(ball, eye)
+}
+
+place seabed at (0, 0, 0)
+place quay at (0, 0, 0)
+place rim(length = 17.2) at (-6.1, 0.66, -0.38)
+place rim(length = 11.9) at (-6.42, 0.66, 11.8) turn 90
+place warehouse on quay at (-1.2, -6.1) sink 0.03
+
+place window at (-6.2, 2.14, -3.78) floating
+place window(lit = 1) at (0.7, 2.14, -3.78) floating
+place window at (3.4, 2.14, -3.78) floating
+place window(w = 1, h = 1.2) at (-6.2, 4.64, -3.78) floating
+place window(w = 1, h = 1.2, lit = 1) at (-3, 4.64, -3.78) floating
+place window(w = 1, h = 1.2) at (0.2, 4.64, -3.78) floating
+place window(w = 1, h = 1.2) at (3.4, 4.64, -3.78) floating
+
+place lamppost on quay at (-3.6, -1.3) sink 0.03
+place barrel on quay at (1.35, -2.5) turn 15 sink 0.012
+place barrel on quay at (2.12, -2.75) turn 70 sink 0.012
+place barrel on quay at (1.8, -1.95) turn 130 sink 0.012
+place crate(s = 0.85) on quay at (-0.9, -3.0) turn 8 sink 0.012
+place crate(s = 0.7) on quay at (-1.85, -2.85) turn -14 sink 0.012
+place crate(s = 0.6) on crate at (-0.92, -3.02) turn 31 sink 0.012
+place ropecoil on quay at (0.35, -1.75) turn 200 sink 0.01
+place bollard on rim at (-1.3, -0.4) sink 0.02
+place bollard on rim at (3.2, -0.4) turn 60 sink 0.02
+place ladder at (0.9, -1.35, 0.03) floating
+place pile at (3.7, -2.7, 2.1)
+place pile(h = 4.0) at (-4.6, -2.7, 6.4)
+
+place boat at (-2.1, 2.0) turn 62 afloat density 0.3
+place float at (1.7, 3.4) afloat density 0.4

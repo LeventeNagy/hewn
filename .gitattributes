@@ -1,0 +1,3 @@
+# Same line endings everywhere, so tests also pass in a Windows clone
+* text=auto eol=lf
+*.png binary

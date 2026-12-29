@@ -1,0 +1,10 @@
+{
+  "name": "hewn",
+  "version": "0.1.0",
+  "description": "A small language for realistic 3D scenes, written by AI and light enough for weak GPUs.",
+  "type": "module",
+  "private": true,
+  "bin": { "hewn": "hewn.mjs" },
+  "scripts": { "test": "node --test" },
+  "engines": { "node": ">=22" }
+}
