@@ -179,3 +179,7 @@ The language, the compiler and both scenes were written by Claude, directed by
 - Livelier water in the harbour scene, without losing speed.
 - More realistic trees and plants.
 - More scenes, to find out what the language is missing.
+
+## Licence
+
+[MIT](LICENSE): you may use, change and share this, also commercially, as long as you keep the copyright notice.
